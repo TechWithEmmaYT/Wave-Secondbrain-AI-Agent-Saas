@@ -3,7 +3,9 @@ import { tool } from "ai";
 import { z } from "zod";
 import { tavily } from "@tavily/core";
 
-const tvly = tavily({ apiKey: process.env.TAVILY_API_KEY });
+const tvly = process.env.TAVILY_API_KEY
+  ? tavily({ apiKey: process.env.TAVILY_API_KEY })
+  : null;
 
 export const webSearch = () =>
   tool({
@@ -13,6 +15,12 @@ export const webSearch = () =>
       query: z.string().describe("Search web query"),
     }),
     execute: async ({ query }) => {
+      if (!tvly) {
+        return {
+          success: false,
+          message: "Tavily API key not configured.",
+        };
+      }
       try {
         const response = await tvly.search(query, {
           includeAnswer: true,
